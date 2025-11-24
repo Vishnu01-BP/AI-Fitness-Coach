@@ -3,10 +3,11 @@ import { getPlan } from '@/lib/plan-storage';
 
 export async function GET(
   request: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const plan = await getPlan(params.id);
+    const { id } = await params;
+    const plan = await getPlan(id);
 
     if (!plan) {
       return NextResponse.json(

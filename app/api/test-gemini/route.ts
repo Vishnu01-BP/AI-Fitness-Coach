@@ -17,26 +17,18 @@ export async function GET() {
   try {
     const genAI = new GoogleGenerativeAI(apiKey);
     
-    // Try to list models to verify API key
-    const models = await genAI.listModels();
-    const modelNames = models.map((model: any) => model.name);
-
-    // Try a simple generation with the first available model
-    let testResult = null;
-    if (modelNames.length > 0) {
-      // Extract model name (format is usually "models/gemini-1.5-flash")
-      const firstModelName = modelNames[0].replace('models/', '');
-      const model = genAI.getGenerativeModel({ model: firstModelName });
-      const result = await model.generateContent('Say "API test successful"');
-      testResult = await result.response.text();
-    }
+    // Try a simple generation to verify API key
+    // Use a common model name that should work
+    const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
+    const result = await model.generateContent('Say "API test successful"');
+    const testResult = await result.response.text();
 
     return NextResponse.json({
       success: true,
       apiKeySet: true,
-      availableModels: modelNames,
       testResult,
-      message: 'API key is valid and working!'
+      message: 'API key is valid and working!',
+      modelUsed: 'gemini-1.5-flash'
     });
   } catch (error: any) {
     return NextResponse.json(

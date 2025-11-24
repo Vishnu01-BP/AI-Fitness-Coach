@@ -40,14 +40,15 @@ export interface ButtonProps
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant, size, asChild, children, ...props }, ref) => {
     if (asChild && React.isValidElement(children)) {
-      const child = children as React.ReactElement;
+      const child = children as React.ReactElement<any>;
       // Exclude asChild from props to avoid React warning
-      const { asChild: _, ...restProps } = props;
+      const { asChild: _, ...restProps } = props as any;
+      const childClassName = (child.props as any)?.className;
       return React.cloneElement(child, {
-        className: cn(buttonVariants({ variant, size }), child.props?.className, className),
-        ...child.props,
+        className: cn(buttonVariants({ variant, size }), childClassName, className),
+        ...(child.props as any),
         ...restProps,
-      })
+      } as any)
     }
     return (
       <button
